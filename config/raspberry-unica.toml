@@ -1,0 +1,25 @@
+# UNA sola Raspberry para las DOS puertas. Es el archivo con el que arranca el nodo:
+#
+#   cd src && python3 Main_code.py --config ../config/raspberry-unica.toml
+#
+# Corre los dos nodos lógicos a la vez. Cada uno conserva lo suyo (puerta,
+# token, política sin conexión, bandeja de eventos) en su archivo:
+#   nodo-exterior.toml  -> servo 1, GPIO 26 (pin 37); además los pines compartidos
+#   nodo-interior.toml  -> servo 2, GPIO 13 (pin 33)
+#
+# La parte física es del Equipo 1 y se usa SIN CAMBIOS (carpeta equipo1/):
+# servos a 0° (cerrada) y 140° (abierta), interbloqueo, cierre cuando el PIR
+# detecta el cruce, la interior solo abre con presencia en la antecámara,
+# alarma y reset. Sus pines y tiempos están en equipo1/config.py; los [pines]
+# de los archivos de nodo deben coincidir (si no, el programa no arranca).
+#
+# Botones, como en el programa del Equipo 1: el PRIMERO de cada ciclo elige la
+# puerta (1 = exterior, 2 = interior; 3 o 4 suenan error.wav); después
+# identificador y clave con los botones 1 a 4.
+
+[raspberry_unica]
+nodos = ["nodo-exterior.toml", "nodo-interior.toml"]
+puerta_inicial = "EXTERIOR"      # puerta seleccionada al arrancar (pantalla y rostro)
+# Carpeta con los módulos del Equipo 1. Por omisión la copia del repositorio
+# (../equipo1). Para usar directamente su repositorio en la Raspberry:
+# equipo1 = "/home/pi/equipo1case"
