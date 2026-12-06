@@ -1,0 +1,58 @@
+# Nodo lógico de la PUERTA EXTERIOR (en la única Raspberry).
+# No se ejecuta solo: lo carga config/raspberry-unica.toml.
+# Todas las opciones y su explicación están en src/nodo/config.py.
+
+[nodo]
+id = "nodo-exterior"
+puerta = "EXTERIOR"            # código de puerta del Equipo 3
+carpeta_datos = "datos"        # bandeja de eventos y caché (SQLite)
+
+[servidor]
+# Acordado con el Equipo 3 (4 dic): /api/v1, HTTPS en 8443 y token por nodo.
+api = "contrato"
+url = "https://servidor-central.local:8443"
+ca = "certs/ca.pem"            # CA del laboratorio (despliegue/generar_certificados.sh)
+# Token de ESTE nodo (certs/tokens.txt). El servidor lo liga a la puerta EXTERIOR:
+# si se usa en el otro nodo, responde 403 y el nodo no abre.
+token = ""
+# TLS mutuo (acordado; puede llegar después del token):
+# certificado_cliente = "certs/nodo-exterior.pem"
+# clave_cliente = "certs/nodo-exterior.key"
+tiempo_espera_s = 2.0          # después de esto se decide sin conexión
+intervalo_latido_s = 10.0
+
+# Para probar con el servidor simulado en una laptop:
+#   python3 servidor_simulado/servidor.py --puerto 8443 --exigir-token \
+#       --cert certs/servidor-central.pem --key certs/servidor-central.key
+# y token = "token-demo-exterior" (o url = "http://<IP laptop>:8080" sin --cert).
+
+[sin_conexion]
+politica = "cache"             # la puerta exterior puede operar con caché
+vigencia_cache_horas = 24.0
+usar_permiso_rol_local = true
+
+[sincronizacion]
+lote_maximo = 50
+intervalo_s = 5.0
+reintento_maximo_s = 60.0
+reportar_resultado_puerta = true
+
+[comandos]
+habilitado = false             # activar cuando el backend tenga /commands
+
+[pines]                        # BCM; deben ser los de equipo1/config.py (se comprueba al arrancar)
+pir = 27                       # pin físico 13 (presencia dentro de la antecámara)
+boton_1 = 14                   # pin físico 8:  puerta EXTERIOR / dígito 1
+boton_2 = 15                   # pin físico 10: puerta INTERIOR / dígito 2
+boton_3 = 18                   # pin físico 12: dígito 3
+boton_4 = 22                   # pin físico 15: dígito 4
+led_verde = 23
+led_rojo = 24
+buzzer = 25
+servo = 26                     # pin físico 37: servo de ESTA puerta (servo 1)
+
+[api_local]                    # API HTTPS que usa la app móvil
+host = ""                      # vacío = no se inicia
+puerto = 8000
+certificado = ""
+clave_privada = ""
