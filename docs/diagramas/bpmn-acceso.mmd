@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph USR [Usuario]
+        u1([Se acerca a la antecámara])
+        u2[Elige puerta: botón 1 o 2,<br/>selector en pantalla o rostro]
+        u3[Teclea identificador y clave<br/>o muestra el rostro]
+        u9([Ve el resultado: LEDs,<br/>bocina, servo])
+    end
+    subgraph NODO [Nodo · Equipo 2]
+        n1[PIR detecta presencia<br/>habilita 10 s]
+        n2[Activa el nodo<br/>de esa puerta]
+        n3[Verifica identidad<br/>en la base local]
+        n4[POST /api/v1/access-requests<br/>token de esa puerta]
+        g1{¿Responde<br/>en 2 s?}
+        n5[Decisión del servidor]
+        n6{Política sin<br/>conexión}
+        n7[Última decisión<br/>en caché 24 h<br/>o permiso del rol local]
+        n8[No abre<br/>system error]
+        n9[Guarda el intento<br/>en la bandeja]
+        n10[solicitar_apertura<br/>puerta, autorizado]
+        n11[Guarda evento con<br/>el resultado físico]
+    end
+    subgraph EQ1 [Antecámara · Equipo 1]
+        e1{"Alarma, interbloqueo,<br/>ya abierta, presencia<br/>en la interior<br/>(PIR en los últimos 10 s)"}
+        e2[Abre a 140°<br/>exito.wav, LED verde]
+        e3[No abre<br/>error.wav, LED rojo 2 s]
+        e4[Cierra 2 s después<br/>del cruce en el PIR]
+    end
+    subgraph SRV [Servidor central · Equipo 3]
+        s1[Valida usuario y permiso<br/>de esa puerta]
+        s2[Registra en la bitácora<br/>central]
+    end
+
+    u1 --> n1 --> u2 --> n2 --> u3 --> n3 --> n4 --> g1
+    n4 -.-> s1 --> s2 -.-> g1
+    g1 -- sí --> n5 --> n10
+    g1 -- no --> n6
+    n6 -- "cache (exterior)" --> n7 --> n9
+    n6 -- "denegar (interior)" --> n8 --> n9
+    n9 --> n10
+    n10 --> e1
+    e1 -- "autorizado y todo en orden" --> e2 --> e4 --> u9
+    e1 -- "rechazado o bloqueado" --> e3 --> u9
+    e2 --> n11
+    e3 -. "si estaba autorizado" .-> n11

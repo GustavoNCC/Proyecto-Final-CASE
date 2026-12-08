@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph ADM [Administrador]
+        a0([Entra con pantalla, botones<br/>o rostro; su rol tiene<br/>permiso_administracion])
+        a1[Elige acción: nuevo usuario,<br/>puertas, rostro, eliminar,<br/>reactivar o abrir puerta]
+        a9([Ve el resultado en el panel])
+    end
+    subgraph NODO [Nodo · Equipo 2]
+        n0[Abre el panel<br/>no abre ninguna puerta]
+        g0{¿Acción?}
+        n1[Valida formato: identificador 4<br/>y clave 6 dígitos del 1 al 4]
+        n2[Base local control_acceso<br/>cuenta control_acceso_admin]
+        g1{¿Tiene intentos<br/>en la base local?}
+        n3[Da de baja<br/>activo = 0]
+        n4[Borra el usuario]
+        g2{¿CENTRAL_DB_PASSWORD<br/>configurada y MySQL<br/>central responde?}
+        n5[Aviso en ámbar:<br/>«Puertas» para reintentar]
+        n6[Registra la acción<br/>en el historial local]
+        n7[Pide la decisión como<br/>cualquier usuario]
+    end
+    subgraph BC [Base central_server · Equipo 3]
+        c1[users y door_permissions<br/>cuenta control_acceso_central]
+        c2[is_active = 0<br/>nunca se borra]
+    end
+    subgraph SRV [Servidor central · Equipo 3]
+        s1[POST /api/v1/access-requests<br/>decide por puerta]
+    end
+    a0 --> n0 --> a1 --> g0
+    g0 -- alta --> n1 --> n2
+    g0 -- eliminar --> g1
+    g1 -- sí --> n3 --> g2
+    g1 -- no --> n4 --> g2
+    n2 --> g2
+    g0 -- abrir puerta --> n7 -.-> s1
+    g2 -- sí --> c1
+    g2 -- sí, baja --> c2
+    g2 -- no --> n5
+    c1 --> n6
+    c2 --> n6
+    n5 --> n6 --> a9

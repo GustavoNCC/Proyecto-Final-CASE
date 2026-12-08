@@ -1,0 +1,61 @@
+flowchart TB
+    U[Usuario]
+    APP[App móvil · Equipo 4]
+    SRV[Servidor central · Equipo 3]
+    EQ1[Antecámara · Equipo 1]
+
+    P1((1 Detectar<br/>presencia))
+    P2((2 Capturar medio<br/>de acceso y puerta))
+    P3((3 Verificar<br/>identidad local))
+    P4((4 Decidir<br/>acceso))
+    P5((5 Solicitar<br/>apertura física))
+    P6((6 Registrar<br/>evento))
+    P7((7 Sincronizar<br/>eventos))
+    P8((8 Atender órdenes<br/>de la app))
+    P9((9 Reportar<br/>presencia))
+    P10((10 Administrar<br/>usuarios))
+
+    D1[(D1 Base local MySQL<br/>usuarios, roles,<br/>embeddings_faciales, sesiones_movil)]
+    D2[(D2 Caché de decisiones<br/>SQLite cache_decisiones)]
+    D3[(D3 Bandeja de eventos<br/>SQLite eventos_pendientes,<br/>eventos_rechazados)]
+    D4[(D4 Configuración<br/>config/*.toml)]
+    D5[(D5 Historial local<br/>SQLite historial,<br/>20 000 por puerta)]
+    BC[(Base central_server · Equipo 3)]
+
+    U -- "señal PIR" --> P1
+    P1 -- "presencia habilitada<br/>(10 s tras la última detección)" --> P2
+    U -- "botón de puerta, dígitos,<br/>rostro, datos en pantalla" --> P2
+    APP -. "sesión y solicitud<br/>(API local, alternativa)" .-> P2
+    P2 -- "medio, puerta,<br/>credenciales" --> P3
+    D1 -- "usuario, rol, embeddings, sesión" --> P3
+    P3 -- "identificador verificado o nada,<br/>permiso del rol local" --> P4
+    D4 -- "URL, token, política<br/>sin conexión" --> P4
+    P4 -- "solicitud de acceso" --> SRV
+    SRV -- "decisión" --> P4
+    P4 -- "decisión del servidor" --> D2
+    D2 -- "última decisión (24 h)" --> P4
+    P4 -- "intento decidido sin conexión" --> P6
+    P4 -- "decisión" --> P5
+    P5 -- "solicitar_apertura" --> EQ1
+    EQ1 -- "resultado físico" --> P5
+    P5 -- "resultado físico (door opened, ...)" --> P6
+    P5 -- "resultado" --> U
+    P6 -- "evento (eventId, occurredAt UTC)" --> D3
+    D3 -- "lote pendiente" --> P7
+    P7 -- "lote de eventos" --> SRV
+    SRV -- "confirmed / failed" --> P7
+    P7 -- "borrar confirmados,<br/>apartar rechazados" --> D3
+    SRV -- "orden de apertura" --> P8
+    P8 -- "puerta e identificador<br/>(requiere presencia)" --> P5
+    P8 -- "ack (outcome)" --> SRV
+    P1 -- "presencia habilitada" --> P9
+    P9 -- "presencia (door, present)<br/>cada 2 s y al cambiar" --> SRV
+    P4 -- "intento (método, resultado,<br/>en línea o no)" --> D5
+    P5 -- "resultado de la puerta" --> D5
+    P3 -- "credenciales de un<br/>administrador" --> P10
+    P10 -- "alta, baja, reactivación,<br/>rostro" --> D1
+    P10 -- "usuario, puertas,<br/>is_active" --> BC
+    BC -- "estado en el servidor" --> P10
+    P10 -- "acción de administración" --> D5
+    D5 -- "bitácora local" --> P10
+    P10 -- "apertura pedida por<br/>el administrador" --> P4

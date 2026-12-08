@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph APP [App móvil · Equipo 4]
+        p0([Usuario elige puerta])
+        p1[GET /presence?door=...]
+        g0{¿Hay presencia?}
+        p2[Botón deshabilitado]
+        p3[POST /access/mobile<br/>sessionToken, door, requestId]
+        p8[GET /access/mobile/requestId<br/>hasta tener resultado físico]
+        p9([Muestra el resultado])
+    end
+    subgraph SRV [Servidor central · Equipo 3]
+        s0[Guarda la presencia<br/>por puerta, vence a los 5 s]
+        s1[Valida sesión, usuario<br/>y permiso de la puerta]
+        g1{¿Autorizado?}
+        s2[Deja una orden para el<br/>nodo de esa puerta]
+        s3[Responde no permission /<br/>not recognized]
+        s4[Guarda el outcome en la<br/>fila de esa solicitud]
+    end
+    subgraph NODO [Nodo · Equipo 2]
+        n0[Reporta el PIR<br/>POST .../presence cada 2 s]
+        n1[GET .../commands<br/>long-poll 20 s]
+        n3[Selecciona esa puerta]
+        n2{¿Hay presencia<br/>en el PIR?}
+        n4[solicitar_apertura]
+        n5[POST .../commands/id/ack<br/>outcome]
+        n6[outcome = no presence]
+    end
+    subgraph EQ1 [Antecámara · Equipo 1]
+        e1[Abre o bloquea según<br/>interbloqueo, alarma y presencia]
+    end
+    n0 -.-> s0
+    p0 --> p1 -.-> s0
+    s0 -.-> g0
+    g0 -- no --> p2
+    g0 -- sí --> p3 -.-> s1 --> g1
+    g1 -- no --> s3 -.-> p9
+    g1 -- sí --> s2 -.-> n1 --> n3 --> n2
+    n2 -- sí --> n4 --> e1 --> n5
+    n2 -- no --> n6 --> n5
+    n5 -.-> s4
+    p3 --> p8
+    s4 -.-> p8 --> p9
