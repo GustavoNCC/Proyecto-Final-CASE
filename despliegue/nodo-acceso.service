@@ -1,0 +1,23 @@
+# Plantilla: instalar.sh reemplaza @RAIZ@, @USUARIO@, @NODO@ y @CONFIG@.
+# Corre el nodo (las dos puertas) en modo físico, sin pantalla. Para la interfaz
+# gráfica, usar el arranque automático del escritorio en lugar de este servicio.
+# Como servicio no hay consola de mantenimiento: para salir de una ALARMA,
+# `sudo systemctl restart nodo-acceso` lleva ambas puertas a 0° igual que «reset».
+[Unit]
+Description=Nodo de acceso (@NODO@)
+After=network-online.target mariadb.service mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USUARIO@
+WorkingDirectory=@RAIZ@/src
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@RAIZ@/.venv/bin/python Main_code.py --solo-botones --config @CONFIG@
+Restart=on-failure
+RestartSec=5
+# GPIO
+SupplementaryGroups=gpio
+
+[Install]
+WantedBy=multi-user.target
