@@ -1,0 +1,27 @@
+flowchart LR
+    U[Usuario]
+    APP[App móvil<br/>Equipo 4]
+    SRV[Servidor central<br/>Equipo 3]
+    EQ1[Antecámara / maqueta<br/>Equipo 1]
+    MANT[Personal de<br/>mantenimiento]
+    BC[(Base central_server<br/>Equipo 3)]
+    N((0<br/>Nodos de acceso<br/>nodo-exterior y nodo-interior<br/>Equipo 2))
+
+    U -- "presencia (PIR), puerta,<br/>identificador y clave,<br/>rostro, rol en pantalla" --> N
+    U -- "administrador: altas, bajas,<br/>rostros y puertas (panel)" --> N
+    N -- "usuarios y puertas<br/>(cuenta control_acceso_central,<br/>fuera de la API)" --> BC
+    BC -- "estado de cada usuario<br/>(is_active, puertas)" --> N
+    N -- "resultado en pantalla / consola" --> U
+    APP -. "API local (alternativa)" .-> N
+    N -- "solicitud de acceso<br/>(requestId, nodeId, door,<br/>accessMethod, identifier)" --> SRV
+    SRV -- "decisión<br/>(requestId, result, userId)" --> N
+    N -- "lote de eventos<br/>(eventId, userId, door,<br/>occurredAt, accessMethod, result)" --> SRV
+    SRV -- "confirmación<br/>(confirmed, failed)" --> N
+    SRV -- "orden de apertura de la app<br/>(commandId, door, identifier)" --> N
+    N -- "ack (outcome = resultado físico)" --> SRV
+    N -- "presencia por puerta<br/>(door, present) cada 2 s" --> SRV
+    APP -- "login, presencia, solicitud<br/>y estado (rutas del Equipo 3)" --> SRV
+    SRV -- "presencia, decisión y<br/>resultado físico" --> APP
+    N -- "solicitar_apertura(puerta, autorizado)" --> EQ1
+    EQ1 -- "resultado físico<br/>(ABIERTO, BLOQUEADO_..., FALLA)<br/>y estado de las puertas" --> N
+    MANT -- "comandos de consola<br/>(estado, reset, cerrar, forzar)" --> N

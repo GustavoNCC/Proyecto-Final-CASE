@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph NODO [Nodo · Equipo 2 · hilo sincronizador]
+        a0([Cada 5 s o al volver el servidor])
+        a1{¿Hay eventos<br/>pendientes?}
+        a2[Toma un lote<br/>máx. 50]
+        a3[POST /api/v1/events/sync]
+        g1{Respuesta}
+        a4[Borra los confirmados]
+        a5[Aparta el evento rechazado<br/>eventos_rechazados]
+        a6[Conserva todo<br/>reintento creciente hasta 60 s]
+        a7[Conserva todo hasta<br/>corregir el token]
+        a8([Espera al siguiente ciclo])
+    end
+    subgraph SRV [Servidor central · Equipo 3]
+        s1[Inserta por eventId<br/>sin duplicar]
+        s2[Responde confirmed / failed]
+    end
+    a0 --> a1
+    a1 -- no --> a8
+    a1 -- sí --> a2 --> a3 --> s1 --> s2 --> g1
+    g1 -- "200" --> a4 --> a8
+    g1 -- "400 evento inválido" --> a5 --> a8
+    g1 -- "5xx o sin respuesta" --> a6 --> a8
+    g1 -- "401 / 403" --> a7 --> a8

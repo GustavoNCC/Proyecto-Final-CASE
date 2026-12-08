@@ -1,0 +1,27 @@
+stateDiagram-v2
+    [*] --> Estabilizando: arranque
+    Estabilizando --> Espera: 30 s y PIR en reposo
+    Espera --> PresenciaHabilitada: PIR detecta
+    PresenciaHabilitada --> Espera: 10 s sin presencia
+    PresenciaHabilitada --> PresenciaHabilitada: botón 3 o 4 / error.wav
+    PresenciaHabilitada --> Identificador: botón 1 (EXTERIOR) o 2 (INTERIOR)
+    PresenciaHabilitada --> Facial: 2 s con cámara disponible
+    PresenciaHabilitada --> Pantalla: rol elegido en pantalla
+    PresenciaHabilitada --> Movil: orden de la app o API local
+    Identificador --> Clave: 4 dígitos
+    Identificador --> Espera: 15 s sin empezar o 4 s entre dígitos / cancelado
+    Clave --> Validando: 6 dígitos, o 4-5 dígitos y 4 s sin presionar
+    Facial --> Validando: rostro comparado
+    Facial --> Alternativas: rostro no reconocido
+    Alternativas --> Identificador: botón 1 o 2
+    Alternativas --> Pantalla: elige pantalla
+    Pantalla --> Validando: identificador, clave y rol
+    Movil --> Validando
+    Pantalla --> Espera: 1 min sin uso
+    Clave --> Administracion: credenciales de un administrador (con pantalla)
+    Pantalla --> Administracion: rol Administrador
+    Facial --> Administracion: rostro de un administrador
+    Administracion --> Validando: abrir puerta desde el panel (decide el servidor)
+    Administracion --> Espera: Cerrar sesión o 2 min sin uso
+    Validando --> Resultado: decisión (servidor o sin conexión) y solicitar_apertura
+    Resultado --> Espera: 4 s; el PIR debe volver a reposo

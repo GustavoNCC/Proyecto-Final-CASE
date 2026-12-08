@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph PI [Raspberry Pi · una sola · Ubuntu]
+        direction TB
+        MA[Medios de acceso<br/>access_flow, gui, headless_mode,<br/>reconocimiento_facial]
+        VL[Validación común<br/>access_logic]
+        NE["nodo-exterior<br/>token, política cache,<br/>datos/nodo-exterior.sqlite3<br/>(bandeja, caché, historial)"]
+        NI["nodo-interior<br/>token, política denegar,<br/>datos/nodo-interior.sqlite3<br/>(bandeja, caché, historial)"]
+        E1[equipo1/<br/>Antecamara]
+        SRV[Servidor central · Equipo 3<br/>uvicorn HTTPS 8443 /api/v1]
+        DB[(MySQL 8<br/>control_acceso · nodo<br/>central_server · Equipo 3)]
+        MA --> VL
+        MA -- "panel de administración<br/>cuenta control_acceso_central<br/>(usuarios y puertas)" --> DB
+        VL --> NE
+        VL --> NI
+        VL --- DB
+        NE --> E1
+        NI --> E1
+        NE -- "https://127.0.0.1:8443<br/>token exterior" --> SRV
+        NI -- "https://127.0.0.1:8443<br/>token interior" --> SRV
+        SRV --- DB
+    end
+    HW[GPIO: PIR 27, botones 14 15 18 22,<br/>LED 23 24, buzzer 25,<br/>servo exterior 26, servo interior 13,<br/>cámara, bocina USB]
+    APP[App móvil · Equipo 4]
+    HW --- MA
+    HW --- E1
+    APP -- "https://IP de la Raspberry:8443" --> SRV
