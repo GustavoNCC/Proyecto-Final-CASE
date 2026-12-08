@@ -1,0 +1,55 @@
+{
+  "_comentario": "Usuarios y nodos del servidor simulado. Los identificadores coinciden con los usuarios de prueba del prototipo (db_squema.sql). permissions usa los códigos de puerta del Equipo 3. Cada nodo tiene su puerta y su token; con --exigir-token el servidor identifica al nodo por el token (como el backend del Equipo 3) y responde 403 si pide otra puerta.",
+  "users": [
+    {
+      "userId": 1,
+      "identifier": "1111",
+      "isActive": true,
+      "permissions": [
+        "EXTERIOR",
+        "INTERIOR"
+      ]
+    },
+    {
+      "userId": 2,
+      "identifier": "1112",
+      "isActive": true,
+      "permissions": [
+        "EXTERIOR",
+        "INTERIOR"
+      ]
+    },
+    {
+      "userId": 3,
+      "identifier": "1113",
+      "isActive": true,
+      "permissions": [
+        "EXTERIOR"
+      ]
+    },
+    {
+      "userId": 4,
+      "identifier": "1121",
+      "isActive": true,
+      "permissions": []
+    },
+    {
+      "userId": 5,
+      "identifier": "1122",
+      "isActive": false,
+      "permissions": [
+        "EXTERIOR"
+      ]
+    }
+  ],
+  "nodes": {
+    "nodo-exterior": {
+      "door": "EXTERIOR",
+      "token": "token-demo-exterior"
+    },
+    "nodo-interior": {
+      "door": "INTERIOR",
+      "token": "token-demo-interior"
+    }
+  }
+}
